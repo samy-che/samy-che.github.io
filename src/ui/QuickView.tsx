@@ -117,14 +117,45 @@ function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: string;
 export function QuickView({ notice }: { notice?: boolean }) {
   const tr = useTr()
   const setView = useStore((s) => s.setView)
+  const lang = useStore((s) => s.lang)
   const active = useActiveSection()
 
+  const [showTop, setShowTop] = useState(false)
+
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // arrivée directe sur une ancre (#projets…) : on y va ; sinon, haut de page
+    const target = location.hash && location.hash !== '#quick' ? document.getElementById(location.hash.slice(1)) : null
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
     // à l'impression, tous les détails sont dépliés
     const open = () => document.querySelectorAll<HTMLDetailsElement>('.quick details').forEach((d) => (d.open = true))
     window.addEventListener('beforeprint', open)
-    return () => window.removeEventListener('beforeprint', open)
+    const onScroll = () => setShowTop(window.scrollY > 700)
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    // les blocs apparaissent en douceur quand on les atteint (sauf si l'utilisateur limite les animations)
+    let observer: IntersectionObserver | undefined
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      observer = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in')
+              observer!.unobserve(e.target)
+            }
+          }),
+        { rootMargin: '0px 0px -8% 0px' },
+      )
+      document.querySelectorAll('.qhead, .qsub, .tl > li, .case > div, .skillcard, .qsection .project, .outro > *, .cta').forEach((el) => {
+        el.classList.add('reveal')
+        observer!.observe(el)
+      })
+    }
+    return () => {
+      window.removeEventListener('beforeprint', open)
+      window.removeEventListener('scroll', onScroll)
+      observer?.disconnect()
+    }
   }, [])
 
   const stats = [
@@ -137,6 +168,9 @@ export function QuickView({ notice }: { notice?: boolean }) {
 
   return (
     <div className="quick">
+      <a className="skip" href="#profil">
+        {tr(ui.skipToContent)}
+      </a>
       <header className="qbar">
         <a className="qbar__brand" href="#profil">
           <span className="qbar__name">{profile.name}</span>
@@ -172,6 +206,9 @@ export function QuickView({ notice }: { notice?: boolean }) {
             <ContactButtons />
           </div>
           <aside className="qhero__side">
+            <figure className="portrait">
+              <img src="portrait.png" alt={lang === 'fr' ? 'Avatar 3D de Samy Cherief' : "Samy Cherief's 3D avatar"} width={720} height={720} decoding="async" />
+            </figure>
             <div className="glance">
               <h2 className="glance__title">{tr(ui.atAGlance)}</h2>
               <dl>
@@ -365,6 +402,10 @@ export function QuickView({ notice }: { notice?: boolean }) {
           </div>
         </section>
       </main>
+
+      <button className={`totop ${showTop ? 'is-on' : ''}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={tr(ui.backToTop)} tabIndex={showTop ? 0 : -1}>
+        <IconArrow style={{ transform: 'rotate(-90deg)' }} />
+      </button>
 
       <footer className="qfoot">
         <span>

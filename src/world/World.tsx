@@ -27,9 +27,9 @@ export function World({ onReady }: { onReady: () => void }) {
       flat
       dpr={[1, 1.5]}
       camera={{ fov: 40, near: 0.5, far: 420, position: [0, 72, 80] }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
     >
-      <color attach="background" args={[C.bg]} />
+      {/* pas de couleur de fond : le dégradé du ciel est dessiné en CSS derrière le canvas (.app) */}
       <fog attach="fog" args={[C.bg, 90, 230]} />
       <hemisphereLight args={['#FFF4E4', '#A9C493', 1.9]} />
       <Suspense fallback={null}>

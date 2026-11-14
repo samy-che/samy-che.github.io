@@ -147,9 +147,35 @@
   margin-top: 24px;
 }
 .qhero__side {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-top: 112px;
+}
+
+/* Portrait de l'avatar : un médaillon qui chevauche le haut de la carte « En bref » */
+.portrait {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  width: 156px;
+  height: 156px;
+  margin: 0;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fde4cf, #f6a86b);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  z-index: 1;
+}
+.portrait img {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 215%;
+  height: auto;
+  transform: translateX(-50%);
 }
 
 .glance {
@@ -663,6 +689,62 @@
   color: var(--muted);
 }
 
+/* ---------------------------------------------------------------- Accessibilité et confort de lecture */
+
+/* Lien d'évitement : visible seulement au clavier */
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 50;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+.skip:focus {
+  transform: none;
+}
+
+.totop {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.totop.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Les blocs apparaissent en douceur quand on les atteint (classe posée par QuickView) */
+.quick .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.quick .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
 /* ---------------------------------------------------------------- Écrans moyens et petits */
 
 @media (max-width: 1100px) {
@@ -696,6 +778,17 @@
 @media (max-width: 640px) {
   .qbar__3d {
     display: none;
+  }
+  .qhero__side {
+    padding-top: 92px;
+  }
+  .portrait {
+    right: 16px;
+    width: 128px;
+    height: 128px;
+  }
+  .portrait img {
+    top: -10px;
   }
   .tl__item {
     grid-template-columns: 1fr;
@@ -735,6 +828,8 @@
   .qfoot,
   .teaser,
   .cta__print,
+  .skip,
+  .totop,
   .project--more,
   .tl__link,
   .tl__details summary {
@@ -743,6 +838,10 @@
   body,
   .quick {
     background: #fff;
+  }
+  .quick .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
   .qmain {
     max-width: none;

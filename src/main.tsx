@@ -16,8 +16,15 @@ if (import.meta.env.DEV) {
   })
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+
+// `?portrait` (développement seulement) : rend l'avatar seul pour produire public/portrait.png
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('portrait')) {
+  void import('./portrait').then(({ Portrait }) => root.render(<Portrait />))
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}

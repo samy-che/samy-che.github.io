@@ -11,6 +11,7 @@ import { Avatar, type Motion } from './Avatar'
 import { ARCADE, BAG, CHESS_PIECES, PLACES, SPAWN, chessPiecePosition, groundHeight, resolveCollisions, roadPath, segmentBlocked } from './layout'
 import { bag, chessWobble, player } from './shared'
 
+const REDUCED_MOTION = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const WALK = 6.5
 const RUN = 14
 const RADIUS = 0.55
@@ -58,7 +59,6 @@ export function Player() {
   const look = useRef(new Vector3(-2, 0, -26))
   const occlusion = useRef(0)
   const startedAt = useRef<number | null>(null)
-  const steps = useRef({ dist: 0, alt: false })
   const sprint = useRef(false)
   const route = useRef<{ id: StationId; pts: { x: number; z: number }[]; stuck: number } | null>(null)
   const camera = useThree((s) => s.camera) as PerspectiveCamera
@@ -92,9 +92,9 @@ export function Player() {
     sun.current!.target = sunTarget.current
     sunTarget.current.updateMatrixWorld()
 
-    // Avant le départ : survol lent de toute la ville
+    // Avant le départ : survol lent de toute la ville (vue fixe si l'utilisateur limite les animations)
     if (!s.started) {
-      const a = t * 0.045 + 1.2
+      const a = REDUCED_MOTION ? 1.2 : t * 0.045 + 1.2
       camera.position.set(-2 + Math.cos(a) * 100, 72, -27 + Math.sin(a) * 100)
       look.current.set(-2, 0, -27)
       camera.lookAt(look.current)
@@ -174,12 +174,6 @@ export function Player() {
 
     m.speed = moved / dt / WALK
     m.phase += moved * 2.3
-    steps.current.dist += moved
-    if (steps.current.dist > 1.3) {
-      steps.current.dist = 0
-      steps.current.alt = !steps.current.alt
-      sound.step(steps.current.alt)
-    }
 
     // ---- Étapes : zone la plus proche
     let near: StationId | null = null

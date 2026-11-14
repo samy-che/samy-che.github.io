@@ -94,4 +94,7 @@ export const ui = {
     en: "Your browser can't display 3D, so here is the quick version.",
   },
   keysHelp: { fr: 'Aide', en: 'Help' },
+  introStats: { fr: '{c} étapes · {s} compétences à débloquer · 3 secrets cachés', en: '{c} chapters · {s} skills to unlock · 3 hidden secrets' },
+  backToTop: { fr: 'Haut de page', en: 'Back to top' },
+  skipToContent: { fr: 'Aller au contenu', en: 'Skip to content' },
 } satisfies Record<string, L | Record<string, L>>

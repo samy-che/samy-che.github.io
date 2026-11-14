@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { sound } from './audio'
-import { useStore } from './store'
+import { isQuickHash, useStore } from './store'
 import { Intro } from './ui/Intro'
 import { QuickView } from './ui/QuickView'
 
@@ -33,7 +33,13 @@ export default function App() {
   }, [soundOn])
 
   useEffect(() => {
-    const onHash = () => useStore.getState().setView(location.hash === '#quick' ? 'quick' : 'world')
+    // Les ancres du menu de la version rapide (#projets…) restent dans la version rapide ;
+    // seule une adresse sans ancre ramène à la 3D.
+    const onHash = () => {
+      const s = useStore.getState()
+      if (location.hash === '' && s.view !== 'world') s.setView('world')
+      else if (isQuickHash(location.hash) && s.view !== 'quick') s.setView('quick')
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])

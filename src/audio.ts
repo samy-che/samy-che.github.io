@@ -262,18 +262,6 @@ class SoundEngine {
     return this.ctx !== null && this.enabled && this.ctx.state === 'running'
   }
 
-  step(alt: boolean) {
-    if (!this.ready()) return
-    this.noiseBurst(this.ctx!.currentTime, {
-      type: 'bandpass',
-      freq: alt ? 950 : 750,
-      q: 1.4,
-      gain: 0.07,
-      decay: 0.07,
-      rate: 0.8 + Math.random() * 0.4,
-    })
-  }
-
   pickup() {
     if (!this.ready()) return
     const t = this.ctx!.currentTime

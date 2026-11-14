@@ -25,6 +25,11 @@ Tous les textes sont dans `src/content/`, en français et en anglais :
 
 Le bouton « Télécharger mon CV » pointe vers `public/cv-samy-cherief.pdf` : déposer le PDF sous ce nom pour qu'il fonctionne.
 
+## Images : portrait, aperçu de partage et icônes
+
+- `public/portrait.png` est un rendu de l'avatar 3D. Pour le régénérer (après une modification de `src/world/Avatar.tsx`), lancer `npm run dev` puis ouvrir http://localhost:5173/?portrait : le fichier est enregistré automatiquement (outil de développement, absent du site publié).
+- `public/og-image.png` (aperçu quand le lien est partagé sur LinkedIn ou dans une messagerie) et les icônes PNG sont produits par `python3 scripts/social-image.py`, à relancer après un changement de portrait, de titre ou d'accroche.
+
 ## Publier
 
 ```bash

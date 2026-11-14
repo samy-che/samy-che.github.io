@@ -22,6 +22,10 @@ const initialLang = (): Lang => {
   return navigator.language?.toLowerCase().startsWith('fr') ? 'fr' : 'en'
 }
 
+/** Ancres de la version rapide : son menu (#projets, #competences…) ne doit pas renvoyer vers la 3D. */
+const QUICK_HASHES = new Set(['#quick', '#profil', '#parcours', '#etude-de-cas', '#projets', '#competences', '#contact'])
+export const isQuickHash = (hash: string) => QUICK_HASHES.has(hash)
+
 export type Overlay = null | 'route' | 'skills'
 export type View = 'world' | 'quick'
 
@@ -68,7 +72,7 @@ let toastId = 0
 
 export const useStore = create<State>((set, get) => ({
   lang: initialLang(),
-  view: location.hash === '#quick' ? 'quick' : 'world',
+  view: isQuickHash(location.hash) ? 'quick' : 'world',
   started: false,
   sound: read('pf-sound') !== 'off',
   near: null,
@@ -87,8 +91,10 @@ export const useStore = create<State>((set, get) => ({
     set({ lang })
   },
   setView: (view) => {
-    if (view === 'quick') history.replaceState(null, '', '#quick')
-    else history.replaceState(null, '', location.pathname + location.search)
+    // l'adresse garde la trace de la vue : #quick (ou une ancre de la version rapide), ou rien pour la 3D
+    if (view === 'quick') {
+      if (!isQuickHash(location.hash)) history.replaceState(null, '', '#quick')
+    } else history.replaceState(null, '', location.pathname + location.search)
     set({ view, open: null, overlay: null, autopilot: null })
   },
   start: () => set({ started: true }),

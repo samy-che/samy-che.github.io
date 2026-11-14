@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -33,8 +35,38 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/**
+ * Outil de développement : `POST /__dev/save?name=portrait.png` enregistre le corps de la requête
+ * dans public/. Sert à produire le portrait de l'avatar depuis la scène 3D (voir src/portrait.tsx).
+ * Absent du site publié (apply: 'serve') et limité à quelques noms de fichiers.
+ */
+function devSaveEndpoint(): Plugin {
+  return {
+    name: 'dev-save-endpoint',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/save', (req, res) => {
+        const name = new URL(req.url ?? '', 'http://localhost').searchParams.get('name') ?? ''
+        if (req.method !== 'POST' || !/^[a-z0-9-]+\.(png|webp)$/.test(name)) {
+          res.statusCode = 400
+          res.end('requête refusée')
+          return
+        }
+        const chunks: Buffer[] = []
+        req.on('data', (chunk: Buffer) => chunks.push(chunk))
+        req.on('end', () => {
+          const dir = path.resolve('public')
+          mkdirSync(dir, { recursive: true })
+          writeFileSync(path.join(dir, name), Buffer.concat(chunks))
+          res.end(`enregistré : public/${name}`)
+        })
+      })
+    },
+  }
+}
+
 // base './' : le site fonctionne aussi bien à la racine d'un domaine que dans un sous-dossier (GitHub Pages).
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), contentSecurityPolicy(), devSaveEndpoint()],
   base: './',
 })

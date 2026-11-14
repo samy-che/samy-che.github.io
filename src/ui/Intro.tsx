@@ -1,4 +1,6 @@
 import { profile } from '../content/profile'
+import { skills } from '../content/skills'
+import { stationOrder } from '../content/stations'
 import { ui } from '../content/ui'
 import { isTouchDevice } from '../input'
 import { useStore } from '../store'
@@ -27,10 +29,16 @@ export function Intro({ ready, onStart }: { ready: boolean; onStart: () => void 
         </p>
         <p className="intro__tagline">{tr(profile.tagline)}</p>
         <p className="intro__text">{tr(ui.introText)}</p>
+        <p className="intro__stats">
+          {tr(ui.introStats)
+            .replace('{c}', String(stationOrder.length - 1))
+            .replace('{s}', String(skills.length))}
+        </p>
         <div className="intro__actions">
-          <button className="btn btn--primary btn--big" onClick={onStart} disabled={!ready}>
+          <button className={`btn btn--primary btn--big ${ready ? '' : 'is-loading'}`} onClick={onStart} disabled={!ready}>
             <IconCube />
             {ready ? tr(ui.startCta) : tr(ui.loading)}
+            {!ready && <span className="btn__bar" aria-hidden />}
           </button>
           <button className="btn btn--big" onClick={() => setView('quick')}>
             <IconBolt />
