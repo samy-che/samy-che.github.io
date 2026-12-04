@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-ssr
 .DS_Store
 .claude
 # CV d'origine collé dans le dossier : la version publiée est public/cv-samy-cherief.pdf

@@ -2,7 +2,7 @@ import type { L } from './types'
 
 /** Textes de l'interface. Le site vouvoie le visiteur (recruteurs, cabinets). */
 export const ui = {
-  eyebrow: { fr: 'Portfolio interactif', en: 'Interactive portfolio' },
+  eyebrow: { fr: 'Portfolio de Yacine-Samy Cherief', en: 'Portfolio of Yacine-Samy Cherief' },
   introText: {
     fr: 'Une petite ville, une route, et chaque bâtiment raconte une étape de mon parcours : formation, expériences, projets et compétences.',
     en: 'A small town, a road, and each building tells a chapter of my journey: education, experience, projects and skills.',

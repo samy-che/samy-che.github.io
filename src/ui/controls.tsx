@@ -1,7 +1,31 @@
+import type { ReactNode } from 'react'
 import { ui } from '../content/ui'
-import { useStore } from '../store'
+import { QUICK_PATH } from '../seo'
+import { useStore, type View } from '../store'
 import { useTr } from './common'
 import { IconMute, IconSound } from './icons'
+
+/**
+ * Lien vers l'autre vue : un vrai <a href> que les moteurs de recherche suivent,
+ * qui bascule sans recharger la page (sauf clic avec Ctrl/Cmd pour un nouvel onglet).
+ */
+export function ViewLink({ view, className, label, children }: { view: View; className?: string; label?: string; children: ReactNode }) {
+  const setView = useStore((s) => s.setView)
+  return (
+    <a
+      href={view === 'quick' ? QUICK_PATH : '/'}
+      className={className}
+      aria-label={label}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+        e.preventDefault()
+        setView(view)
+      }}
+    >
+      {children}
+    </a>
+  )
+}
 
 export function LangSwitch() {
   const lang = useStore((s) => s.lang)

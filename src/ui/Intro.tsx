@@ -5,13 +5,12 @@ import { ui } from '../content/ui'
 import { isTouchDevice } from '../input'
 import { useStore } from '../store'
 import { useTr } from './common'
-import { LangSwitch, SoundSwitch } from './controls'
+import { LangSwitch, SoundSwitch, ViewLink } from './controls'
 import { IconBolt, IconCube } from './icons'
 
 export function Intro({ ready, onStart }: { ready: boolean; onStart: () => void }) {
   const tr = useTr()
   const lang = useStore((s) => s.lang)
-  const setView = useStore((s) => s.setView)
   const touch = isTouchDevice()
   return (
     <div className="intro">
@@ -40,13 +39,13 @@ export function Intro({ ready, onStart }: { ready: boolean; onStart: () => void 
             {ready ? tr(ui.startCta) : tr(ui.loading)}
             {!ready && <span className="btn__bar" aria-hidden />}
           </button>
-          <button className="btn btn--big" onClick={() => setView('quick')}>
+          <ViewLink view="quick" className="btn btn--big">
             <IconBolt />
             <span>
               {tr(ui.quickCta)}
               <small>{tr(ui.quickHint)}</small>
             </span>
-          </button>
+          </ViewLink>
         </div>
         <p className="intro__controls">
           {touch ? (

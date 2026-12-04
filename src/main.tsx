@@ -8,6 +8,7 @@ import '@fontsource/nunito/700.css'
 import '@fontsource/nunito/800.css'
 import './styles.css'
 import App from './App'
+import { redirectLegacyQuickHash } from './store'
 
 // Outils de test, uniquement en développement (absents du site publié)
 if (import.meta.env.DEV) {
@@ -16,6 +17,10 @@ if (import.meta.env.DEV) {
   })
 }
 
+// Anciennes adresses de la version rapide (/#quick, /#projets…) : redirection vers /rapide/
+redirectLegacyQuickHash()
+
+// Le HTML pré-rendu au build (texte lisible par les moteurs de recherche) est remplacé par l'application.
 const root = createRoot(document.getElementById('root')!)
 
 // `?portrait` (développement seulement) : rend l'avatar seul pour produire public/portrait.png

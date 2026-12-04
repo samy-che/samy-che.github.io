@@ -36,7 +36,15 @@ Le bouton « Télécharger mon CV » pointe vers `public/cv-samy-cherief.pdf` : 
 npm run build
 ```
 
-Le dossier `dist/` est un site statique : il se dépose tel quel sur GitHub Pages, Vercel ou Netlify. Les chemins sont relatifs, donc le site fonctionne aussi dans un sous-dossier.
+Le dossier `dist/` est un site statique, publié par GitHub Pages à chaque push sur `main`. Il est prévu pour être servi à la racine d'un domaine (samycherief.me).
+
+## Référencement
+
+Le site a deux pages : `/` (la ville en 3D) et `/rapide/` (la version rapide). Au build, `scripts/prerender.mjs` écrit leur contenu directement dans le HTML (`dist/index.html` et `dist/rapide/index.html`) : les moteurs de recherche lisent tout le texte sans exécuter de JavaScript.
+
+- Titres, descriptions et données structurées (schema.org) : `src/seo.ts`. Les trois prénoms (Samy, Yacine, Yacine-Samy) y figurent volontairement.
+- Après une modification importante, mettre à jour la date `lastmod` de `public/sitemap.xml`.
+- Les anciennes adresses `/#quick`, `/#projets`… redirigent vers `/rapide/`.
 
 ## Organisation du code
 

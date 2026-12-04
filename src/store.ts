@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Lang, SecretId, StationId } from './content/types'
+import { QUICK_PATH, seo } from './seo'
 
 const read = (key: string) => {
   try {
@@ -16,15 +17,33 @@ const write = (key: string, value: string) => {
   }
 }
 
+/** Faux pendant le pré-rendu au build (Node) : pas de fenêtre, d'adresse ni de stockage. */
+const inBrowser = typeof window !== 'undefined'
+
 const initialLang = (): Lang => {
+  // le HTML pré-rendu est en français ; le navigateur bascule ensuite selon la préférence du visiteur
+  if (!inBrowser) return 'fr'
   const saved = read('pf-lang')
   if (saved === 'fr' || saved === 'en') return saved
   return navigator.language?.toLowerCase().startsWith('fr') ? 'fr' : 'en'
 }
 
-/** Ancres de la version rapide : son menu (#projets, #competences…) ne doit pas renvoyer vers la 3D. */
-const QUICK_HASHES = new Set(['#quick', '#profil', '#parcours', '#etude-de-cas', '#projets', '#competences', '#contact'])
-export const isQuickHash = (hash: string) => QUICK_HASHES.has(hash)
+/**
+ * La version rapide a sa propre adresse, /rapide/ : une vraie page que les moteurs de recherche
+ * indexent. Les anciennes adresses en #quick, #projets… y sont redirigées (voir main.tsx).
+ */
+export const viewFromPath = (pathname: string): View => (pathname.startsWith(QUICK_PATH) ? 'quick' : 'world')
+const LEGACY_QUICK_HASHES = new Set(['#quick', '#profil', '#parcours', '#etude-de-cas', '#projets', '#competences', '#contact'])
+
+/** Ancienne adresse (/#quick, /#projets…) : on la réécrit en /rapide/(#section). Renvoie vrai si c'était le cas. */
+export function redirectLegacyQuickHash() {
+  if (location.pathname !== '/' || !LEGACY_QUICK_HASHES.has(location.hash)) return false
+  history.replaceState(null, '', QUICK_PATH + (location.hash === '#quick' ? '' : location.hash))
+  // la vue a été calculée au chargement du module, avant cette réécriture : on la met à jour
+  document.title = seo.quick.title
+  useStore.setState({ view: 'quick', open: null, overlay: null, autopilot: null })
+  return true
+}
 
 export type Overlay = null | 'route' | 'skills'
 export type View = 'world' | 'quick'
@@ -72,9 +91,9 @@ let toastId = 0
 
 export const useStore = create<State>((set, get) => ({
   lang: initialLang(),
-  view: isQuickHash(location.hash) ? 'quick' : 'world',
+  view: inBrowser ? viewFromPath(location.pathname) : 'world',
   started: false,
-  sound: read('pf-sound') !== 'off',
+  sound: !inBrowser || read('pf-sound') !== 'off',
   near: null,
   nearArcade: false,
   open: null,
@@ -91,10 +110,10 @@ export const useStore = create<State>((set, get) => ({
     set({ lang })
   },
   setView: (view) => {
-    // l'adresse garde la trace de la vue : #quick (ou une ancre de la version rapide), ou rien pour la 3D
-    if (view === 'quick') {
-      if (!isQuickHash(location.hash)) history.replaceState(null, '', '#quick')
-    } else history.replaceState(null, '', location.pathname + location.search)
+    // chaque vue a son adresse : /rapide/ pour la version rapide, / pour la 3D (le bouton Retour fonctionne)
+    const path = view === 'quick' ? QUICK_PATH : '/'
+    if (location.pathname !== path) history.pushState(null, '', path)
+    document.title = seo[view === 'quick' ? 'quick' : 'home'].title
     set({ view, open: null, overlay: null, autopilot: null })
   },
   start: () => set({ started: true }),

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { sound } from './audio'
-import { isQuickHash, useStore } from './store'
+import { seo } from './seo'
+import { redirectLegacyQuickHash, useStore, viewFromPath } from './store'
 import { Intro } from './ui/Intro'
 import { QuickView } from './ui/QuickView'
 
@@ -33,15 +34,24 @@ export default function App() {
   }, [soundOn])
 
   useEffect(() => {
-    // Les ancres du menu de la version rapide (#projets…) restent dans la version rapide ;
-    // seule une adresse sans ancre ramène à la 3D.
-    const onHash = () => {
-      const s = useStore.getState()
-      if (location.hash === '' && s.view !== 'world') s.setView('world')
-      else if (isQuickHash(location.hash) && s.view !== 'quick') s.setView('quick')
+    // Boutons Précédent / Suivant du navigateur : la vue suit l'adresse (/ ou /rapide/)
+    const onPop = () => {
+      const view = viewFromPath(location.pathname)
+      if (useStore.getState().view !== view) {
+        document.title = seo[view === 'quick' ? 'quick' : 'home'].title
+        useStore.setState({ view, open: null, overlay: null, autopilot: null })
+      }
     }
+    // ancienne adresse saisie sans rechargement de la page (/#quick, /#projets…)
+    const onHash = () => {
+      redirectLegacyQuickHash()
+    }
+    window.addEventListener('popstate', onPop)
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener('hashchange', onHash)
+    }
   }, [])
 
   const start = () => {

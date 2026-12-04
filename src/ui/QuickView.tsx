@@ -6,7 +6,7 @@ import type { StationId } from '../content/types'
 import { ui } from '../content/ui'
 import { useStore } from '../store'
 import { CertificationList, ContactButtons, LevelLegend, ProjectCards, Sections, SkillChip, useTr } from './common'
-import { LangSwitch } from './controls'
+import { LangSwitch, ViewLink } from './controls'
 import { IconArrow, IconCheck, IconCube, IconDownload } from './icons'
 import './quick.css'
 
@@ -116,7 +116,6 @@ function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: string;
 /** La version rapide : tout le parcours sur une page classique, lisible en deux minutes et imprimable. */
 export function QuickView({ notice }: { notice?: boolean }) {
   const tr = useTr()
-  const setView = useStore((s) => s.setView)
   const lang = useStore((s) => s.lang)
   const active = useActiveSection()
 
@@ -185,9 +184,9 @@ export function QuickView({ notice }: { notice?: boolean }) {
         </nav>
         <div className="qbar__actions">
           <LangSwitch />
-          <button className="btn btn--primary btn--small" onClick={() => setView('world')}>
+          <ViewLink view="world" className="btn btn--primary btn--small" label={tr(ui.explore3d)}>
             <IconCube /> <span className="qbar__3d">{tr(ui.explore3d)}</span>
-          </button>
+          </ViewLink>
         </div>
       </header>
 
@@ -207,7 +206,7 @@ export function QuickView({ notice }: { notice?: boolean }) {
           </div>
           <aside className="qhero__side">
             <figure className="portrait">
-              <img src="portrait.png" alt={lang === 'fr' ? 'Avatar 3D de Samy Cherief' : "Samy Cherief's 3D avatar"} width={720} height={720} decoding="async" />
+              <img src="/portrait.png" alt={lang === 'fr' ? 'Avatar 3D de Yacine-Samy Cherief (Samy)' : "3D avatar of Yacine-Samy Cherief (Samy)"} width={720} height={720} decoding="async" />
             </figure>
             <div className="glance">
               <h2 className="glance__title">{tr(ui.atAGlance)}</h2>
@@ -230,14 +229,14 @@ export function QuickView({ notice }: { notice?: boolean }) {
                 </div>
               </dl>
             </div>
-            <button className="teaser" onClick={() => setView('world')}>
+            <ViewLink view="world" className="teaser">
               <IconCube width={22} height={22} />
               <span>
                 <strong>{tr(ui.teaserTitle)}</strong>
                 <span>{tr(ui.teaserText)}</span>
               </span>
               <IconArrow />
-            </button>
+            </ViewLink>
           </aside>
           <ul className="stats">
             {stats.map((s) => (
@@ -409,11 +408,11 @@ export function QuickView({ notice }: { notice?: boolean }) {
 
       <footer className="qfoot">
         <span>
-          © {new Date().getFullYear()} {profile.name}
+          © {new Date().getFullYear()} {profile.fullName}
         </span>
-        <button className="link" onClick={() => setView('world')}>
+        <ViewLink view="world" className="link">
           {tr(ui.explore3d)}
-        </button>
+        </ViewLink>
       </footer>
     </div>
   )

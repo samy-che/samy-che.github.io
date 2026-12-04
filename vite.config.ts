@@ -65,8 +65,9 @@ function devSaveEndpoint(): Plugin {
   }
 }
 
-// base './' : le site fonctionne aussi bien à la racine d'un domaine que dans un sous-dossier (GitHub Pages).
+// base '/' : le site est servi à la racine de samycherief.me, et la page /rapide/ partage
+// les mêmes fichiers (des chemins relatifs y pointeraient vers /rapide/assets/…).
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy(), devSaveEndpoint()],
-  base: './',
+  base: '/',
 })

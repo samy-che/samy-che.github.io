@@ -2,6 +2,9 @@ import type { L, SecretId } from './types'
 
 export const profile = {
   name: 'Samy Cherief',
+  /** Nom complet, et les autres prénoms par lesquels on l'appelle (repris pour le référencement). */
+  fullName: 'Yacine-Samy Cherief',
+  otherNames: ['Yacine Cherief'],
   title: { fr: 'Consultant SAP', en: 'SAP Consultant' } as L,
   company: 'KPMG France',
   tagline: {
@@ -21,11 +24,15 @@ export const profile = {
   github: 'https://github.com/samy-che',
   /** Nombre de dépôts du compte GitHub (20 publics + 6 privés au 31 octobre 2026). À mettre à jour à la main. */
   githubRepos: 26,
-  cv: 'cv-samy-cherief.pdf',
+  cv: '/cv-samy-cherief.pdf',
 }
 
 /** « En bref » en haut de la version rapide. Les langues et certifications sont ajoutées à partir des listes ci-dessous. */
 export const facts: { label: L; value: L }[] = [
+  {
+    label: { fr: 'Nom complet', en: 'Full name' },
+    value: { fr: 'Yacine-Samy Cherief, appelé Samy ou Yacine', en: 'Yacine-Samy Cherief, known as Samy or Yacine' },
+  },
   {
     label: { fr: 'Poste', en: 'Role' },
     value: { fr: 'Consultant SAP chez KPMG France, depuis avril 2026', en: 'SAP Consultant at KPMG France, since April 2026' },
